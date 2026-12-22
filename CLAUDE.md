@@ -12,6 +12,7 @@ npm run format:check        # Prettier; `npm run format` fixes
 npm run lint
 npm run typecheck           # generates Next.js route types first, so don't run bare `tsc`
 npm test                    # unit and component tests (Vitest, src/**/*.test.ts[x])
+npm run test:coverage       # the same with coverage; CI fails below the floor in vitest.config.mts
 npm run test:e2e            # browser tests (Playwright, e2e/)
 
 npx vitest run src/features/comments/lib/anchor.test.ts               # one file

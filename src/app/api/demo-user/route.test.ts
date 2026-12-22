@@ -5,9 +5,12 @@ import { POST } from "./route";
 const cookieStore = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn() }));
 vi.mock("next/headers", () => ({ cookies: async () => cookieStore }));
 
-function switchUser(fields: Record<string, string>) {
+function switchUser(
+  fields: Record<string, string>,
+  origin = "http://localhost",
+) {
   return POST(
-    new Request("http://localhost/api/demo-user", {
+    new Request(`${origin}/api/demo-user`, {
       method: "POST",
       body: new URLSearchParams(fields),
     }),
@@ -31,6 +34,21 @@ describe("POST /api/demo-user", () => {
       expect.any(String),
       "user-3",
       expect.objectContaining({ httpOnly: true, sameSite: "lax" }),
+    );
+  });
+
+  it.each([
+    ["https://example.com", true],
+    ["http://localhost", false],
+  ])("on %s, sends the cookie over HTTPS only: %s", async (origin, secure) => {
+    await switchUser(
+      { userId: "user-3", roomId: "image-comments:my-board" },
+      origin,
+    );
+    expect(cookieStore.set).toHaveBeenCalledWith(
+      expect.any(String),
+      "user-3",
+      expect.objectContaining({ secure }),
     );
   });
 

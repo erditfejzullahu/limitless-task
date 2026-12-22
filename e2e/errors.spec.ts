@@ -46,6 +46,63 @@ test("a move that can't be saved is undone with a message", async ({
   await board.expectPinAt(pin, anchor);
 });
 
+test("changes the server refuses are undone, each with its own message", async ({
+  board,
+  page,
+}) => {
+  await board.open();
+  await board.addComment({ x: 0.3, y: 0.3 }, "Keep me");
+  const pin = board.pins.first();
+  const anchor = await board.anchorOf(pin);
+  // Everything that changes an existing thread, but not reading them.
+  await page.route(/\/v2\/c\/rooms\/[^/]+\/threads\/./, (route) =>
+    route.request().method() === "GET"
+      ? route.fallback()
+      : route.fulfill({ status: 422, json: { message: "No" } }),
+  );
+
+  const dismiss = async (text: string) => {
+    const message = board.alert(text);
+    await message.getByRole("button", { name: "Dismiss" }).click();
+    await expect(message).toBeHidden();
+  };
+
+  await test.step("moving a pin", async () => {
+    const { x, y } = await board.box(pin);
+    await board.drag({ x: x + 20, y: y + 20 }, { x: 120, y: 100 });
+    await dismiss("The pin couldn't be moved");
+    await board.expectPinAt(pin, anchor);
+  });
+
+  await pin.click();
+  await expect(board.thread).toContainText("Keep me");
+
+  await test.step("replying", async () => {
+    await board.thread.getByRole("textbox").click();
+    await page.keyboard.type("A reply");
+    await page.keyboard.press("Enter");
+    await dismiss("Your reply couldn't be saved");
+    await expect(board.thread.getByText("A reply")).toBeHidden();
+    // Still open, so the reply can be typed again straight away.
+    await board.thread.getByRole("textbox").click();
+    await expect(board.thread).toContainText("Keep me");
+  });
+
+  await test.step("resolving", async () => {
+    await board.thread.getByRole("button", { name: "Resolve thread" }).click();
+    await dismiss("The thread couldn't be resolved");
+    await expect(pin).toHaveCSS("opacity", "1");
+  });
+
+  await test.step("deleting", async () => {
+    await board.thread.getByText("Keep me").hover();
+    await board.thread.getByRole("button", { name: "More" }).click();
+    await page.getByRole("menuitem", { name: "Delete comment" }).click();
+    await dismiss("The comment couldn't be deleted");
+    await expect(board.pins).toHaveCount(1);
+  });
+});
+
 test("going offline pauses sending and keeps the text", async ({
   board,
   page,

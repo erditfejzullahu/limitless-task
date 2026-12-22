@@ -97,6 +97,7 @@ Liveblocks doesn't report a failed save when the network drops; the new comment 
 
 ```bash
 npm test                 # unit and component tests
+npm run test:coverage    # the same, with a report in coverage/index.html
 npm run lint
 npm run typecheck
 npx playwright install --only-shell chromium   # once
@@ -104,6 +105,8 @@ npm run test:e2e         # browser tests, against a production build
 ```
 
 The browser tests use the Liveblocks project from `.env.local`. Each test creates its own board and deletes it afterwards. They also hold a loading budget, measured on a slowed-down phone profile: largest paint under 2.5 s, layout shift under 0.1, and at most 260 KB of compressed JavaScript before the image can be used.
+
+Coverage only counts the unit and component tests, and fails below 80% of lines, statements and branches or 70% of functions. The wiring between components is left to the browser tests, so it shows up there as uncovered.
 
 On GitHub, every pull request gets the quick checks and a build. A push to `main` runs those and the browser tests, but only if its latest commit message contains `[build]`. The browser tests get `LIVEBLOCKS_SECRET_KEY` from the `Development` environment.
 
