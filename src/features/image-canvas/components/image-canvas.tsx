@@ -100,6 +100,7 @@ export function ImageCanvas({
             imageRef={imageRef}
             camera={camera}
             viewport={viewport}
+            isReady={isReady}
             onCanvasClick={onCanvasClick}
             picture={
               status === "error" ? null : (
@@ -161,6 +162,7 @@ type StageProps = {
   imageRef: RefObject<HTMLDivElement | null>;
   camera: Camera;
   viewport: Size | null;
+  isReady: boolean;
   onCanvasClick: (position: Point | null) => void;
   picture: ReactNode;
   children: ReactNode;
@@ -177,6 +179,7 @@ function Stage({
   imageRef,
   camera,
   viewport,
+  isReady,
   onCanvasClick,
   picture,
   children,
@@ -199,7 +202,7 @@ function Stage({
 
   const handleClick = (event: MouseEvent) => {
     const element = imageRef.current;
-    const isOnImage = element?.contains(event.target as Node);
+    const isOnImage = isReady && element?.contains(event.target as Node);
     onCanvasClick(
       element && isOnImage
         ? toImagePosition(
@@ -223,7 +226,7 @@ function Stage({
           ref={imageRef}
           data-testid="canvas-image"
           style={box}
-          className={`absolute top-0 left-0 bg-gray-300 shadow-xl ${isDragging ? "" : "cursor-crosshair"}`}
+          className={`absolute top-0 left-0 bg-gray-300 shadow-xl ${isReady && !isDragging ? "cursor-crosshair" : ""}`}
         >
           {picture}
         </div>
