@@ -48,6 +48,8 @@ export const ThreadPin = memo(function ThreadPin({
           viewportWidth: frame.viewportWidth,
         })}
         showAttachments={false}
+        // Subscribing is about notifications, which this app doesn't have.
+        showSubscription={false}
       >
         <CommentPin
           ref={setNodeRef}

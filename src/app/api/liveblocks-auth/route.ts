@@ -1,11 +1,8 @@
 import { Liveblocks, LiveblocksError } from "@liveblocks/node";
-import { cookies } from "next/headers";
 import { getLiveblocksSecretKey } from "@/lib/env";
 import { isRoomId } from "@/lib/rooms";
-import { findUser, USERS, type User } from "@/lib/users";
-
-const USER_COOKIE = "image-comments-user";
-const ONE_YEAR = 60 * 60 * 24 * 365;
+import { readUser, rememberUser } from "@/lib/user-cookie";
+import { USERS, type User } from "@/lib/users";
 
 function pickRandomUser() {
   return USERS[Math.floor(Math.random() * USERS.length)] as User;
@@ -30,9 +27,7 @@ export async function POST(request: Request) {
 
   // People can only edit comments made under their own ID, so the ID has to
   // stay the same across tokens and page loads.
-  const cookieStore = await cookies();
-  const user =
-    findUser(cookieStore.get(USER_COOKIE)?.value) ?? pickRandomUser();
+  const user = (await readUser()) ?? pickRandomUser();
 
   const liveblocks = new Liveblocks({ secret });
   try {
@@ -56,12 +51,7 @@ export async function POST(request: Request) {
   session.allow(roomId, session.FULL_ACCESS);
   const token = await session.authorize();
 
-  cookieStore.set(USER_COOKIE, user.id, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: new URL(request.url).protocol === "https:",
-    maxAge: ONE_YEAR,
-  });
+  await rememberUser(user, request);
 
   return new Response(token.body, { status: token.status });
 }

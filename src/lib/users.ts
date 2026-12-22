@@ -1,13 +1,13 @@
 /** Demo people. A real app would read these from its own user database. */
 const NAMES = [
-  "Charlie Layne",
-  "Mislav Abha",
-  "Tatum Paolo",
-  "Anjali Wanda",
-  "Jody Hekla",
-  "Emil Joyce",
-  "Jory Quispe",
-  "Quinn Elton",
+  "Emma Johnson",
+  "James Miller",
+  "Olivia Brown",
+  "William Davis",
+  "Grace Wilson",
+  "Henry Taylor",
+  "Emily Clark",
+  "Jack Anderson",
 ];
 
 export type User = { id: string; name: string };

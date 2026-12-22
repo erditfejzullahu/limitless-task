@@ -12,6 +12,11 @@ export function parseRoomId(param: string | string[] | undefined) {
   return ROOM_PREFIX + name;
 }
 
+/** The address of a room's board. */
+export function roomPath(roomId: string) {
+  return `/?room=${roomId.slice(ROOM_PREFIX.length)}`;
+}
+
 /** Whether a value sent by the browser is the ID of one of this app's rooms. */
 export function isRoomId(value: unknown): value is string {
   return (

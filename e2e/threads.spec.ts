@@ -118,6 +118,8 @@ test("authors can edit their own comments, also after a reload", async ({
   await board.pins.first().click();
   await board.thread.getByText("Frist draft").hover();
   await board.thread.getByRole("button", { name: "More" }).click();
+  // Liveblocks offers this by default, but there are no notifications here.
+  await expect(page.getByRole("menuitem", { name: /subscribe/i })).toBeHidden();
   await page.getByRole("menuitem", { name: "Edit comment" }).click();
   await expect(board.thread.getByRole("textbox").first()).toBeFocused();
   await page.keyboard.press("ControlOrMeta+A");
@@ -129,10 +131,13 @@ test("authors can edit their own comments, also after a reload", async ({
   await colleague.open();
   await colleague.pins.first().click();
   await colleague.thread.getByText("First draft").hover();
-  await colleague.thread.getByRole("button", { name: "More" }).click();
-  const menu = colleague.page.getByRole("menu");
-  await expect(menu.getByRole("menuitem").first()).toBeVisible();
-  await expect(menu.getByText("Edit comment")).toBeHidden();
+  // Other people's comments have actions, but no menu to edit or delete them.
+  await expect(
+    colleague.thread.getByRole("button", { name: "Add reaction" }).first(),
+  ).toBeVisible();
+  await expect(
+    colleague.thread.getByRole("button", { name: "More" }),
+  ).toHaveCount(0);
 });
 
 test("the add button works from the keyboard", async ({ board, page }) => {

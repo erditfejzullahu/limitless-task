@@ -12,6 +12,7 @@ import { useSaveErrors } from "../hooks/use-save-errors";
 import { AddCommentButton } from "./add-comment-button";
 import { CommentsProvider } from "./comments-provider";
 import { StatusBanner } from "./status-banner";
+import { UserSwitcher } from "./user-switcher";
 
 // Liveblocks' comment UI, with its rich text editor, is the largest part of the
 // app's code. Loading it separately lets the image show and pan without it.
@@ -91,7 +92,11 @@ function Board({ image }: { image: CanvasImage }) {
         )}
       </ImageCanvas>
 
-      <div className="pointer-events-none absolute inset-x-4 top-16 z-20 flex flex-col items-center gap-2 *:pointer-events-auto sm:top-4">
+      <div className="absolute top-4 left-4 z-10">
+        <UserSwitcher />
+      </div>
+
+      <div className="pointer-events-none absolute inset-x-4 top-16 z-20 flex flex-col items-center gap-2 *:pointer-events-auto lg:top-4">
         <StatusBanner
           connection={connection}
           isLoading={isLoading}

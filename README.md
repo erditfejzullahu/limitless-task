@@ -19,7 +19,7 @@ Copy your **secret** key (`sk_…`) from the [Liveblocks dashboard](https://live
 npm run dev
 ```
 
-Open <http://localhost:3000>. To try it as two people, open the same address in a private window; each browser gets its own demo user. `/?room=any-name` opens a separate board.
+Open <http://localhost:3000>. To try it as two people, open the same address in a private window. Each browser gets a random demo user; if both get the same one, switch in the top left corner. `/?room=any-name` opens a separate board.
 
 The secret key is the only setting. Liveblocks also has a public key (`pk_…`), but it can't be combined with a sign-in endpoint, which this app uses because it can limit each visitor to one board.
 
@@ -32,6 +32,7 @@ The secret key is the only setting. Liveblocks also has a public key (`pk_…`),
 | Zoom                     | Use the buttons, or Ctrl/⌘ + scroll, or pinch on a trackpad |
 | Move a comment           | Drag its pin                                                |
 | Edit or delete a comment | Open the thread, then the "…" menu (your own comments only) |
+| Become another demo user | Click your name in the top left corner                      |
 | Close a thread           | Click the image, click the pin again, or press Escape       |
 
 ## How it works
@@ -58,7 +59,7 @@ Rules that need no React, such as camera maths, anchors and the flip, are plain 
 
 **The image comes first.** The server sends the image already sized and centred with CSS, so it shows before any app code has loaded. The comment UI, with its rich text editor, is the largest part of the code and loads right after.
 
-**No database.** Liveblocks stores the threads. The only server code is the [sign-in endpoint](src/app/api/liveblocks-auth/route.ts), which keeps the secret key off the client, creates a board on first use and gives access to that one board. The page itself is a prerendered shell. Comments aren't cached, because they are live data.
+**No database.** Liveblocks stores the threads. The only server code is the [sign-in endpoint](src/app/api/liveblocks-auth/route.ts), which keeps the secret key off the client, creates a board on first use and gives access to that one board, and a small [endpoint](src/app/api/demo-user/route.ts) that switches the demo user. The page itself is a prerendered shell. Comments aren't cached, because they are live data.
 
 ## Security
 
@@ -100,7 +101,7 @@ On GitHub, every pull request gets the quick checks. The browser tests run on `m
 
 ## Known limits
 
-- There are demo users instead of accounts. Anyone with the link can comment and move pins, and could pose as another demo user. Anyone can also create boards, without a rate limit. Real use needs a proper login in the sign-in endpoint.
+- There are demo users instead of accounts. Anyone with the link can comment and move pins, and can switch to any demo user. Anyone can also create boards, without a rate limit. Real use needs a proper login in the sign-in endpoint.
 - Liveblocks can serve a list of threads that is about ten seconds old. If you open a board, comment and reload within that time, the comment is saved but may take another reload to show.
 - If the network drops while you send a _reply_, you get a message but have to type it again. Only new comments restore their text.
 - A pin can't be moved in the moment before its new comment is saved. The move is undone, with a message.

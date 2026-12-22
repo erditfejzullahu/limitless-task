@@ -35,8 +35,8 @@ const nextConfig: NextConfig = {
   // Together these stop `next dev` from writing an AGENTS.md into the project.
   agentRules: false,
   experimental: { agentUpgrade: false },
-  // Keeps the dev-only badge off the zoom controls.
-  devIndicators: { position: "top-left" },
+  // Every corner is in use, so the dev-only badge would cover something.
+  devIndicators: false,
   turbopack: { root: import.meta.dirname },
 };
 
