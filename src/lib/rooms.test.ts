@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseRoomId } from "./rooms";
+import { isRoomId, parseRoomId } from "./rooms";
 
 describe("parseRoomId", () => {
   it("uses the default board when no room is given", () => {
@@ -18,4 +18,15 @@ describe("parseRoomId", () => {
   it("rejects repeated parameters", () => {
     expect(parseRoomId(["a", "b"])).toBeNull();
   });
+});
+
+describe("isRoomId", () => {
+  it("accepts what parseRoomId produces", () => {
+    expect(isRoomId(parseRoomId("my-board"))).toBe(true);
+  });
+
+  it.each([undefined, 42, "my-board", "image-comments:*", "other:my-board"])(
+    "rejects %j",
+    (value) => expect(isRoomId(value)).toBe(false),
+  );
 });

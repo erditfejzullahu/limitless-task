@@ -1,7 +1,7 @@
-import { Liveblocks } from "@liveblocks/node";
+import { Liveblocks, LiveblocksError } from "@liveblocks/node";
 import { cookies } from "next/headers";
 import { getLiveblocksSecretKey } from "@/lib/env";
-import { ALL_ROOMS } from "@/lib/rooms";
+import { isRoomId } from "@/lib/rooms";
 import { findUser, USERS, type User } from "@/lib/users";
 
 const USER_COOKIE = "image-comments-user";
@@ -11,35 +11,50 @@ function pickRandomUser() {
   return USERS[Math.floor(Math.random() * USERS.length)] as User;
 }
 
-/**
- * Exchanges the server's secret key for a short-lived token for one user.
- *
- * The user is remembered in a cookie. Liveblocks calls this again whenever a
- * token expires, and people can only edit comments made under their own ID,
- * so the ID has to stay the same between calls.
- */
-export async function POST() {
-  const secret = getLiveblocksSecretKey();
-  if (!secret) {
-    return Response.json(
-      { error: "LIVEBLOCKS_SECRET_KEY is not set" },
-      { status: 500 },
-    );
-  }
+function errorResponse(status: number, error: string) {
+  return Response.json({ error }, { status });
+}
 
+/**
+ * Exchanges the server's secret key for a short-lived token, for one user and
+ * one room. The Liveblocks client calls this before anything else, and again
+ * whenever the token expires.
+ */
+export async function POST(request: Request) {
+  const secret = getLiveblocksSecretKey();
+  if (!secret) return errorResponse(500, "LIVEBLOCKS_SECRET_KEY is not set");
+
+  const body = await request.json().catch(() => null);
+  const roomId: unknown = body?.room;
+  if (!isRoomId(roomId)) return errorResponse(400, "Unknown room");
+
+  // People can only edit comments made under their own ID, so the ID has to
+  // stay the same across tokens and page loads.
   const cookieStore = await cookies();
   const user =
     findUser(cookieStore.get(USER_COOKIE)?.value) ?? pickRandomUser();
 
-  const session = new Liveblocks({ secret }).prepareSession(user.id, {
+  const liveblocks = new Liveblocks({ secret });
+  try {
+    // The browser asks for a room's threads right away. If the room doesn't
+    // exist yet that fails, and commenting stays disabled until a reload.
+    await liveblocks.getOrCreateRoom(roomId, { defaultAccesses: [] });
+  } catch (error) {
+    console.error("Could not open the Liveblocks room", error);
+    const isRefused =
+      error instanceof LiveblocksError &&
+      (error.status === 401 || error.status === 403);
+    // The Liveblocks client gives up on 403 and retries on 503.
+    return isRefused
+      ? errorResponse(403, "Liveblocks rejected the secret key")
+      : errorResponse(503, "Liveblocks is unavailable");
+  }
+
+  const session = liveblocks.prepareSession(user.id, {
     userInfo: { name: user.name },
   });
-  session.allow(ALL_ROOMS, session.FULL_ACCESS);
-  const { status, body, error } = await session.authorize();
-
-  if (error) {
-    console.error("Liveblocks sign-in failed", error);
-  }
+  session.allow(roomId, session.FULL_ACCESS);
+  const token = await session.authorize();
 
   cookieStore.set(USER_COOKIE, user.id, {
     httpOnly: true,
@@ -48,5 +63,5 @@ export async function POST() {
     maxAge: ONE_YEAR,
   });
 
-  return new Response(body, { status });
+  return new Response(token.body, { status: token.status });
 }
