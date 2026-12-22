@@ -75,10 +75,11 @@ export function ImageCanvas({
 
   const width = image.width * camera.scale;
   const height = image.height * camera.scale;
+  const viewportWidth = viewport?.width ?? 0;
   const isReady = status === "ready" && viewport !== null;
   const frame = useMemo(
-    () => ({ width, height, isReady, getVisibleCenter }),
-    [width, height, isReady, getVisibleCenter],
+    () => ({ width, height, viewportWidth, isReady, getVisibleCenter }),
+    [width, height, viewportWidth, isReady, getVisibleCenter],
   );
 
   return (

@@ -7,6 +7,8 @@ type ImageFrame = {
   /** Size of the image on screen at the current zoom. */
   width: number;
   height: number;
+  /** Width of the area the image is shown in. */
+  viewportWidth: number;
   /** False while the image is loading or if it failed to load. */
   isReady: boolean;
   getVisibleCenter: () => Point;
