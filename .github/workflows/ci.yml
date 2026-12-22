@@ -9,7 +9,11 @@ permissions:
   contents: read
 
 jobs:
+  # Pushes only run when the latest commit message contains [build]. GitHub can't
+  # filter on this in the trigger, so without it the jobs show up as skipped.
+  # Pull requests always run the checks.
   checks:
+    if: github.event_name == 'pull_request' || contains(github.event.head_commit.message, '[build]')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -27,7 +31,7 @@ jobs:
   # Runs against a real Liveblocks project. Its key is stored in the Development
   # environment, which only the main branch may use.
   e2e:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[build]')
     runs-on: ubuntu-latest
     environment: Development
     steps:
