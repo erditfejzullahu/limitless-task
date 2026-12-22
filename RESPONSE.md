@@ -1,148 +1,107 @@
-# Requiring a response to AI suggestions before review
+# Should writers have to answer every AI suggestion before review?
 
-> "Users should be prevented from submitting for review until all AI suggestions have been actively reviewed and given a response."
+Let me start with an example. Anna writes an article. The AI tells her that one number has no source. She ignores it and submits. Ben reviews the article and sends it back because of that same number. Both of them lost time, and nobody can see that Anna was warned.
 
-**In short:** the request describes a solution. Behind it are two different problems: avoidable review rounds, and missing proof that suggestions were considered. Blocking submission may help with the first. The second only needs us to record what people do. I would record responses for everyone, and make blocking a setting that teams turn on, limited to the suggestions that matter.
+I understand why the customer wants to stop this. But "stop everyone until every suggestion is answered" is a solution, and I would first like to be sure about the problem. The three people I heard from each describe a different one:
+
+| What they said                       | What I take from it                                                         |
+| ------------------------------------ | --------------------------------------------------------------------------- |
+| Users skip obvious suggestions       | This may cause extra reviews. We should check if it really does.            |
+| We need a clearer audit trail        | This needs a record of what people did. It doesn't need a blocked button.   |
+| A blanket rule will slow people down | I agree. With 20 small suggestions, many people would just click them away. |
+
+**What I would do:** save every response, for every team. Then let each team decide if it wants to stop submissions, and only for the suggestions that matter.
+
+I could be wrong about this, so the first two sections are about finding out.
 
 ## 1. Questions I would ask
 
-**To the customer, about the problem**
+**The customer**
 
-1. Can you walk me through the last time a skipped suggestion caused trouble? What did it cost you?
-2. Is the main goal fewer review rounds, proof for an audit, or both? If you could only have one, which?
-3. If it's proof: who asks for it, what must it show, and how long must it be kept?
+1. **Can you tell me about the last time a skipped suggestion caused a problem?** A real case tells me more than a feature request.
+2. **Do you want fewer reviews, proof for an audit, or both?** This is my most important question. If you only need proof, we may not have to stop anyone.
+3. **What does "actively reviewed" mean to you?** Is clicking "dismiss" enough, or should people give a reason?
+4. **Does "all" really mean all?** A missing source and a missing comma are not equally serious.
+5. **What should happen when someone is in a hurry?** Somebody will have a deadline and one open suggestion.
 
-**To the customer, about the rule**
+**People in our company**
 
-4. Does "all" include minor style suggestions, or only certain types?
-5. What counts as a response? Is "dismiss" enough, or do you need a reason?
-6. Who should be able to submit anyway, for example shortly before a deadline?
-7. Should this apply to every team and content type, or only some?
+6. **Reviewers:** what do you send back most often, and had the AI already pointed it out?
+7. **The AI team:** how often are the suggestions wrong? I don't want to force people to answer bad advice.
+8. **Support and sales:** is this one customer, or do others ask for it too? Did we promise it to anyone?
 
-**To internal stakeholders**
+## 2. How I would learn more without the customer
 
-8. Reviewers: which issues that the AI had already flagged do you keep sending back?
-9. Support and sales: is this one customer or a pattern? Has it been promised to anyone?
-10. The AI team: how often are suggestions wrong, and do we know how severe each one is?
-11. Legal or compliance: does a stored response, with a name and a reason, create any obligations?
+A week is enough to learn a lot. I would go in this order:
 
-Question 2 matters most. The answer decides whether we need to block anyone at all.
+1. **Use the product myself.** I would submit something with open suggestions and see what happens. Maybe they are just easy to miss.
+2. **Look at the data.** Is content with open suggestions sent back more often than other content? Which types of suggestions do people dismiss most?
+3. **Read about 30 pieces of content that were sent back.** For each one, had the AI already found the problem? This also works if our data is poor.
+4. **Talk to a few reviewers and writers.** Numbers show me what people do, but not why they do it.
+5. **Search old support messages** for similar requests and for complaints about the suggestions.
 
-## 2. How I would learn more in the meantime
+I would be careful with the data. Careful writers may answer more suggestions _and_ write better texts, so one doesn't prove the other.
 
-**Product data.** Useful comparisons, if we already track these events:
+By the end of the week, I want to know which of these is true:
 
-- How many suggestions are open at the moment of submission, by type and by team?
-- Is content with open suggestions sent back more often than content without? This tests the main assumption behind the request.
-- When content is sent back, is the reason something the AI had flagged?
-- How often are suggestions dismissed, and which types? A type that is nearly always dismissed is probably noise, and forcing a response to it would only annoy people.
-
-These comparisons show a link, not a cause: careful authors may both answer suggestions and write better drafts. Comparing drafts by the same author would help.
-
-**A manual sample.** Read around 30 pieces of content that were sent back and note whether the AI had flagged the issue. This takes about a day and works even without good tracking.
-
-**People.** Talk to two or three reviewers and a few authors at other customers. Ask customer success for similar requests, and support for complaints about suggestions.
-
-**The product itself.** Submit something with 20 open suggestions. Is it even clear that they are there? People may be missing them rather than ignoring them, which is a cheaper problem to fix.
-
-**What would change my mind**
-
-| If we find                                   | Then                                      |
-| -------------------------------------------- | ----------------------------------------- |
-| Open suggestions rarely lead to extra rounds | Build the record only, without blocking   |
-| Authors don't notice the suggestions         | Improve visibility first                  |
-| Most suggestions of some type are wrong      | Fix or hide that type before requiring it |
-| A few serious types cause most extra rounds  | Block on those types only                 |
+| If I find that…                                | Then I would…                                |
+| ---------------------------------------------- | -------------------------------------------- |
+| Skipped suggestions rarely cause extra reviews | Save the responses, but not stop anyone      |
+| People don't notice the suggestions            | Make them easier to see first                |
+| Many suggestions are wrong                     | Improve them before asking people to answer  |
+| A few serious types cause most of the trouble  | Build the ticket below, for those types only |
 
 ## 3. Developer-ready ticket
 
-### Let teams require a response to important AI suggestions before review
+### Let teams require a response to important AI suggestions
 
-**Problem.** Authors can submit content while AI suggestions are unanswered. Reviewers then send back issues that were already flagged, and nobody can see afterwards whether a suggestion was considered.
+**Problem:** Writers can submit without looking at the AI suggestions. Reviewers then send back things the AI had already found, and there is no record of what the writer decided.
 
-**Goal.** Fewer review rounds caused by issues the AI had flagged, and a reliable record of how each suggestion was handled, without slowing down teams that don't need this.
+**User story:** As a team admin, I want writers to respond to important suggestions before they submit, so that reviewers don't have to point out the same things again.
 
-**User story.** As a team admin, I want authors to respond to important suggestions before they submit, so that reviewers don't repeat what the AI already found.
+**What to build**
 
-#### Scope
+1. **Respond:** a writer can accept or dismiss each suggestion. A reason is optional.
+2. **Record:** we save who responded, when, to which suggestion, and what they chose. This is on for all teams, and reviewers can see it next to the content.
+3. **Require:** a team setting, **off by default**. The admin chooses which types of suggestions need a response before submitting.
+4. **Submit anyway:** an admin can skip the rule, but has to give a reason. We save that too.
 
-1. **Respond.** Each suggestion can be _accepted_ or _dismissed_. A dismissal can include an optional reason.
-2. **Record.** Every response is stored for all teams, whether or not they require one.
-3. **Require.** A team setting, **off by default**: "Require a response before review". The admin chooses which suggestion types it covers.
-4. **Submit anyway.** Admins can submit despite open suggestions, and must give a reason.
+**It is done when**
 
-**Not included:** requirements per user or content type, exporting the record, changes to how suggestions are generated, and answering many suggestions at once (see open questions).
+- With the setting off, submitting works exactly like today.
+- With the setting on, an open required suggestion stops the submission. A message says how many are left and links to the first one.
+- Other open suggestions never stop anyone.
+- The server checks the rule, so nobody can get around it by skipping the button.
+- If the writer edits the text, answered suggestions stay answered. Only new ones need a response. A suggestion that no longer fits closes by itself and is saved as "outdated".
+- While the AI is still working, submitting waits for it. If the AI fails or needs more than 30 seconds, the writer can submit, and we save that this happened. Our problem should not stop their work.
+- Turning the setting on doesn't affect content that is already in review.
+- The buttons and messages work with a keyboard and a screen reader.
 
-#### Acceptance criteria
+**Not in this ticket:** exporting the record, different rules per person, and a "dismiss all" button. The last one would make it too easy to skip everything.
 
-**Submitting**
+**How we know it helps:** less content comes back for something the AI had already found. We measure this before and after. I would also watch how fast people dismiss suggestions. If they click through ten in five seconds, the rule only adds clicks, and we should rethink it.
 
-- Given the setting is off, submitting works as it does today.
-- Given the setting is on and required suggestions are open, when the author submits, then submission is stopped, a message says how many are left, and a link leads to the first one.
-- Given all required suggestions have a response, submitting works.
-- Given only suggestions of types that aren't required are open, submitting works.
-- Given an admin submits anyway and enters a reason, submitting works and the reason is recorded.
-- The rule is enforced on the server, so the API can't be used to get around it.
+**Assumptions** (please correct me if one is wrong)
 
-**Suggestions that change**
+- Every suggestion has an ID and a type.
+- Every submission goes through our server.
+- "Team admin" already exists as a role.
+- The customer accepts "dismiss" without a reason as a response.
+- 30 seconds is my guess, not a measured number.
 
-- Given suggestions are still being generated, the author sees that and can wait or submit. Suggestions that arrive later don't pull the content back.
-- Given the AI service fails or is unavailable, submitting is **not** blocked, and the record says that suggestions were unavailable.
-- Given the flagged text was edited so the suggestion no longer applies, it closes by itself and is recorded as _outdated_, not as answered.
-- Given new suggestions appear after an edit, only the new ones need a response.
+**Open questions**
 
-**Record**
+| Question                                        | Who can answer     | Needed for          |
+| ----------------------------------------------- | ------------------ | ------------------- |
+| Is the goal fewer reviews, proof, or both?      | Customer           | Starting _Require_  |
+| Which types are important enough to require?    | AI team, reviewers | Starting _Require_  |
+| Do some dismissals need a reason?               | Customer           | Finishing _Respond_ |
+| How long do we keep the record? Who can see it? | Legal              | Releasing _Record_  |
 
-- Each entry stores the suggestion, its type, the response, the reason if given, who responded, when, and the content version.
-- Entries can't be edited. Changing a response adds a new entry.
-- Reviewers see the responses next to the content.
+**Dependencies**
 
-**Turning it on**
+- **AI team:** the type of each suggestion, and a signal for "still working" and "failed".
+- **Design:** the message, the buttons and the setting.
+- **Reviewers:** they need to pick a reason when they send content back. Without that, we can't measure if this helps.
 
-- Content that is already in review is not affected. Drafts follow the setting at the moment they are submitted.
-- The message and responses work with a keyboard and a screen reader.
-
-#### Measuring success
-
-Record the state before launch, so there is something to compare with.
-
-- **Main measure:** share of submissions sent back for an issue the AI had flagged.
-- **Watch for harm:** time from first draft to submission, and abandoned drafts.
-- **Watch for box-ticking:** dismissals within a few seconds of each other, and how often "submit anyway" is used. If these rise while extra rounds don't fall, the rule isn't working and we should reconsider it.
-
-#### Rollout
-
-Release the record first, for everyone. Then offer the setting to the requesting customer and one or two others behind a feature flag. Decide on wider release after comparing the measures above.
-
-#### Assumptions
-
-- _A1:_ Every suggestion has a stable ID and a type.
-- _A2:_ All submissions go through one server endpoint.
-- _A3:_ "Team admin" exists as a role.
-- _A4:_ The customer accepts a dismissal without a reason as a response.
-- _A5:_ Accepting a suggestion applies the change; the author can still edit it afterwards.
-
-#### Open questions
-
-| Question                                                  | Who can answer     | Needed before      |
-| --------------------------------------------------------- | ------------------ | ------------------ |
-| Is the goal fewer rounds, an audit record, or both?       | Customer           | Building _Require_ |
-| Must a dismissal have a reason, at least for some types?  | Customer, legal    | Building _Respond_ |
-| How long do we keep the record, and who can see it?       | Legal, security    | Releasing _Record_ |
-| Which types should be required by default when turned on? | AI team, reviewers | Building _Require_ |
-| Do we need "dismiss all", or does it defeat the purpose?  | Customer, design   | Wider release      |
-
-#### Dependencies
-
-- **AI team:** stable IDs, types, and a signal for "still generating" and "failed".
-- **Design:** the stopped-submission message, the response controls and the setting.
-- **Data:** events for responses, stopped submissions and "submit anyway".
-- **Legal or security:** retention and access for the record.
-
-#### Suggested split
-
-1. Store responses, and show them to authors and reviewers. _Useful by itself; not blocked by the customer's answer._
-2. Handle outdated, failed and still-generating suggestions.
-3. Add the setting and enforce it on the server.
-4. Add "submit anyway" with a reason.
-5. Add measurement. _Start this together with step 1, so there is a baseline._
+**Where to start:** _Respond_ and _Record_. They are useful for every team and don't depend on the customer's answer about blocking. _Require_ and _Submit anyway_ come after that.
