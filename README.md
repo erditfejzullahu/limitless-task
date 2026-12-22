@@ -1,120 +1,109 @@
-# Full Stack Developer Case Study
+# Image Comments
 
-Thank you for taking part in our hiring process. This case study is the second stage. It has one required coding task (Part B) and one optional written task (Part A).
+Leave comments on an image, like in a design tool. Click anywhere to pin a thread to that exact spot, then pan, zoom, reply and drag pins around. Everyone on the same board sees changes live.
 
-**Deadline:** please submit within **72 hours** of receiving this link.
+Built with Next.js, TypeScript, [Liveblocks](https://liveblocks.io), dnd-kit and Tailwind CSS.
 
-# Rules
+## Getting started
 
-1. **AI tools are allowed.** You may use any AI coding tools you like (Copilot, Cursor, Claude, ChatGPT and similar). The team you would join uses AI every day. What matters is that the result is good and that you understand it.
-2. **You will explain it live.** If you move to the next stage, you will walk the team through your code and explain your decisions, line by line if asked. Only submit code you can fully explain, whoever or whatever wrote it.
-3. **Add an AI usage note.** In your README, add a short section called "AI usage" covering: which tools you used, what you used them for, and at least one thing the AI got wrong or that you changed, and why.
-4. **Commit in small steps.** Make regular commits with clear messages as you work. Your commit history helps us see your process.
-5. **Partial is fine.** Focus on doing the core features well. A clean, working subset beats a rushed, complete one.
+You need Node.js 24.15+ (or 26) and a free [Liveblocks](https://liveblocks.io) account.
 
-# Part B: Image Commenting App (Required)
+```bash
+npm install
+cp .env.example .env.local
+```
 
-Build a React app that lets users add comments to an image on a canvas, similar to commenting in design tools like Figma. Use [Liveblocks](https://liveblocks.io/docs) as the real time collaboration layer.
+Copy your **secret** key (`sk_…`) from the [Liveblocks dashboard](https://liveblocks.io/dashboard/apikeys) into `.env.local`, then:
 
-## Starter code
+```bash
+npm run dev
+```
 
-Start from the official Liveblocks canvas comments example:
-[Liveblocks Canvas Comments Example](https://github.com/liveblocks/liveblocks/tree/main/examples/nextjs-comments-canvas)
+Open <http://localhost:3000>. To try it as two people, open the same address in a private window; each browser gets its own demo user. `/?room=any-name` opens a separate board.
 
-Clone it, run `npm install` and `npm run dev`, and build from there.
+## Using it
 
-**Liveblocks key:** the example needs a Liveblocks API key. Create a free account at [liveblocks.io](https://liveblocks.io), copy your secret key from the dashboard, and follow the example's README to add it to `.env.local`. Do **not** commit your key.
+| To do this               | Do this                                                     |
+| ------------------------ | ----------------------------------------------------------- |
+| Comment                  | Click the image, or use the button in the corner            |
+| Pan                      | Drag, or scroll                                             |
+| Zoom                     | Use the buttons, or Ctrl/⌘ + scroll, or pinch on a trackpad |
+| Move a comment           | Drag its pin                                                |
+| Edit or delete a comment | Open the thread, then the "…" menu (your own comments only) |
+| Close a thread           | Click the image, click the pin again, or press Escape       |
 
-## Core features
+## How it works
 
-**1. Image comments**
+```
+src/
+  app/                     routes: the page and the Liveblocks sign-in endpoint
+  features/image-canvas/   pan, zoom and image loading; knows nothing about comments
+  features/comments/       pins, threads, new comments and their error handling
+  components/ui/           shared buttons and messages
+  lib/                     environment, demo users, board names
+e2e/                       browser tests
+```
 
-* Click anywhere on the image to add a comment anchored to that exact spot.
-* Comment threads flip between left and right alignment based on position. If a comment is too close to the right edge of the image, it should open inwards.
-* Comment positions must stay correct at every zoom level, so each comment stays on its original anchor point.
+Rules that need no React, such as camera maths, anchors and the flip, are plain functions in `lib/` folders with unit tests beside them.
 
-**2. Canvas interactions**
+**Comments stay on their spot.** A position is stored as a fraction of the image (`x: 0.5` is always the middle), never in pixels. Pins sit in a box that always has the same size and position as the image, at `left: x%; top: y%`. The browser then keeps them in place at any zoom, and pins don't change size.
 
-* Drag the image to pan.
-* Zoom in and out controls.
-* Comments keep their position relative to the image while panning and zooming.
+**Threads open left or right.** [`thread-side.ts`](src/features/comments/lib/thread-side.ts) opens a thread to the right if it fits before the image's right edge, and otherwise on the side with more room. On phones it opens below the pin.
 
-## Optional features
+**A drag is not a click.** Moving less than 4 pixels counts as a click. Liveblocks closes a thread on any press outside it, which would include the start of a pan, so [`use-interaction.ts`](src/features/comments/hooks/use-interaction.ts) decides when things close. Text you haven't sent is only discarded with Escape.
 
-* Responsive design for different screen sizes.
-* Editing existing comments.
+**Pins are not inside the pan area.** React events travel from a popover to its React parents. If pins were nested in the pan area, clicking inside a thread would also pan the image, so the two are siblings.
 
-## Design reference
+**No database.** Liveblocks stores the threads. The only server code is the [sign-in endpoint](src/app/api/liveblocks-auth/route.ts), which keeps the secret key off the client, creates a board on first use and gives access to that one board. The page itself is a prerendered shell. Comments aren't cached, because they are live data.
 
-Use these as a guide. Working functionality matters more than matching the design exactly.
+## When things go wrong
 
-![Comment input on image](assets/example-1.png)
+| Situation                   | What happens                                               |
+| --------------------------- | ---------------------------------------------------------- |
+| No or wrong kind of key     | The page explains how to set it                            |
+| Sign-in refused             | A message with a reload button                             |
+| Connection lost             | A banner; sending is paused and your text stays            |
+| New comment can't be saved  | It reopens in the same spot with your text                 |
+| Other change can't be saved | It is undone, with a message                               |
+| Image doesn't load          | A retry button; commenting is off until it works           |
+| Empty comment               | Can't be sent                                              |
+| Comment without a position  | Skipped; a position outside the image is moved to its edge |
 
-![Comment pin on image](assets/example-2.png)
+Liveblocks doesn't report a failed save when the network drops; the new comment just disappears. [`use-create-comment.ts`](src/features/comments/hooks/use-create-comment.ts) watches for that and restores the text.
 
-![Comment thread expanded](assets/example-3.png)
+## Tests
 
-You may improve the design or add libraries if they help usability. Any icon library is fine.
+```bash
+npm test                 # unit and component tests
+npm run lint
+npm run typecheck
+npx playwright install --only-shell chromium   # once
+npm run test:e2e         # browser tests, against a production build
+```
 
-## How we evaluate
+The browser tests use the Liveblocks project from `.env.local`. Each test creates its own board and deletes it afterwards.
 
-Since AI tools are allowed, we care most about the quality of your decisions: how the code is structured, how you solved the hard parts (comments staying anchored through zoom and pan, the left and right flip), how you handle errors, and how well you can explain all of it.
+## Known limits
 
-* **Functionality:** does the app work as expected?
-* **Code quality:** is the code organised, clean, maintainable and testable?
-* **State management:** is state handled efficiently across components?
-* **Error handling:** how does the app behave when things go wrong (for example a failed connection, an empty comment, or an image that does not load)?
-* **UI and UX:** is the experience thoughtful and easy to use?
+- There are demo users instead of accounts. Anyone with the link can comment and move pins, and could pose as another demo user. Real use needs a proper login in the sign-in endpoint.
+- Liveblocks can serve a list of threads that is about ten seconds old. If you open a board, comment and reload within that time, the comment is saved but may take another reload to show.
+- If the network drops while you send a _reply_, you get a message but have to type it again. Only new comments restore their text.
+- Touch screens zoom with the buttons, not by pinching.
+- Each board shows the same sample image.
 
-**Time expectation:** about 4 hours.
+## AI usage
 
-# Part A: Product Thinking (Optional)
+I used **Claude Code** (Claude Opus 5.6) to research the current Next.js and Liveblocks docs, plan the architecture, write most of the code, tests and documentation, and draft `RESPONSE.md`. I chose the stack and approved the plan before any code was written.
 
-This part is optional. Complete it if you have time. It is a good chance to show how you think about building the right thing, not just building things right.
+What it got wrong, and what changed:
 
-Write your answer in `RESPONSE.md`. No code is needed. Expect about 60 to 90 minutes.
+- **New boards were broken.** It assumed Liveblocks creates a board early enough when you connect. In the browser, the first request for a new board's threads failed, and commenting then stayed disabled. The sign-in endpoint now creates the board first.
+- **Threads wouldn't open after posting.** The check for unsent text still looked at the composer that had just closed, because Liveblocks never clears that reference. It now ignores composers that are no longer on the page.
+- **Typing too early lost text.** Clicking the image before sign-in finished opened a read-only editor. The editor now opens once you are signed in.
+- **ESLint 10 was the wrong choice.** Next.js' lint plugins only support version 9, so the project uses that.
 
-## The request
+Unit tests passed in the first three cases. Running the app in a real browser is what exposed them, which is why the browser tests cover these flows.
 
-A customer of a content review platform has asked for this feature:
+## Credits
 
-> "Users should be prevented from submitting for review until all AI suggestions have been actively reviewed and given a response."
-
-## Product context
-
-The platform helps teams prepare content before it goes to a human reviewer for approval. A typical flow:
-
-1. A user creates or edits a piece of content.
-2. The platform's AI generates suggestions about issues in that content.
-3. The user can look through those suggestions.
-4. The user submits the content for human review.
-
-Today, users can submit for review without explicitly responding to the AI suggestions.
-
-You have also heard from three stakeholders:
-
-* One says users skip obvious AI suggestions, which creates unnecessary review rounds.
-* Another wants a clearer audit trail showing that suggestions were considered.
-* A third worries that a blanket rule will add friction and slow people down.
-
-## Your task
-
-Answer three things in `RESPONSE.md`:
-
-1. **Questions you would ask.** What would you ask the customer or internal stakeholders to understand the problem and avoid building the wrong thing?
-2. **How you would learn more without them.** The customer is unavailable for a week. What data, product behaviour, people or other sources would you look at to reduce uncertainty?
-3. **A developer ready ticket.** Write the ticket you would hand to engineering. It should be specific enough to estimate and start work, and should clearly list open questions, assumptions and dependencies.
-
-You do not need to design the UI in detail. Make reasonable assumptions and label them clearly. We care more about your thinking than finding one correct answer.
-
-# How to submit
-
-1. Click **Use this template** at the top of this repository to create your own copy (or clone it).
-2. Build Part B in your repository, and add setup instructions to your README so we can run it in a few minutes.
-3. If you do Part A, write it in `RESPONSE.md`.
-4. Push your work to your own GitHub repository. If it is private, give access to this GitHub account.
-5. Email the link to **info@limitlessoutsourcing.com** with the subject "Case Study: Your Full Name".
-
-Good luck. We look forward to seeing your work.
-
-Limitless Outsourcing Team
+The sign-in endpoint and use of Liveblocks' components started from their [canvas comments example](https://github.com/liveblocks/liveblocks/tree/main/examples/nextjs-comments-canvas) (Apache 2.0). The sample image is original and its data is made up.
