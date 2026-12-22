@@ -193,3 +193,37 @@ test("threads can be resolved and deleted", async ({ board, page }) => {
   await board.clickImage({ x: 0.4, y: 0.7 });
   await expect(board.editor).toBeFocused();
 });
+
+test("a resolved thread can be reopened", async ({ board }) => {
+  await board.open();
+  await board.addComment({ x: 0.2, y: 0.3 }, "Not done yet");
+  const pin = board.pins.first();
+  await pin.click();
+
+  await board.save(() =>
+    board.thread.getByRole("button", { name: "Resolve thread" }).click(),
+  );
+  await expect(pin).toHaveCSS("opacity", "0.5");
+  await board.save(() =>
+    board.thread.getByRole("button", { name: "Re-open thread" }).click(),
+  );
+  await expect(pin).toHaveCSS("opacity", "1");
+});
+
+test("someone can be mentioned by typing part of their name", async ({
+  board,
+  page,
+}) => {
+  await board.open();
+  await board.clickImage({ x: 0.2, y: 0.3 });
+  await expect(board.editor).toBeFocused();
+  await page.keyboard.type("Ask @wils");
+  await expect(page.getByRole("option")).toHaveCount(1);
+  await expect(page.getByRole("option")).toContainText("Grace Wilson");
+  await page.keyboard.press("Enter");
+  await expect(board.editor).toContainText("@Grace Wilson");
+
+  await board.save(() => page.keyboard.press("Enter"));
+  await board.pins.first().click();
+  await expect(board.thread).toContainText("Ask @Grace Wilson");
+});

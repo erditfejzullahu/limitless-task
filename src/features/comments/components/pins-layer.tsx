@@ -13,6 +13,9 @@ import { DRAG_THRESHOLD, useImageFrame } from "@/features/image-canvas";
 import { type Anchor, moveAnchor } from "../lib/anchor";
 import { ThreadPin } from "./thread-pin";
 
+/** Not created during render: new options would re-render every pin. */
+const SENSOR_OPTIONS = { activationConstraint: DRAG_THRESHOLD };
+
 type PinsLayerProps = {
   threads: ThreadData[];
   openThreadId: string | null;
@@ -26,9 +29,7 @@ export function PinsLayer({
 }: PinsLayerProps) {
   const frame = useImageFrame();
   const editThreadMetadata = useEditThreadMetadata();
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: DRAG_THRESHOLD }),
-  );
+  const sensors = useSensors(useSensor(PointerSensor, SENSOR_OPTIONS));
 
   const handleDragEnd = ({ active, delta }: DragEndEvent) => {
     const anchor = active.data.current?.anchor as Anchor | null | undefined;

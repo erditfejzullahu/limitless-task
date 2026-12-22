@@ -68,7 +68,7 @@ For the same reason, panning and pin dragging each have their own dnd-kit contex
 
 ### The app decides what closes, not the popovers
 
-Liveblocks closes a popover on any press outside it. The start of a pan or a click on a zoom button would then close your thread. `use-interaction.ts` ignores presses on the canvas and waits for a real click, which never follows a drag. Text you haven't sent is only thrown away with Escape.
+Liveblocks closes a popover on any press outside it. The start of a pan or a click on a zoom button would then close your thread. `use-interaction.ts` ignores presses on the canvas and waits for a real click, which never follows a drag. It also ignores presses on messages, so dismissing an error keeps the thread open. Text you haven't sent is only thrown away with Escape.
 
 ### A token endpoint instead of a public key
 

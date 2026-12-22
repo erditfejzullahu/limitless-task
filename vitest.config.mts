@@ -20,5 +20,13 @@ export default defineConfig({
     setupFiles: ["./src/test/setup.ts"],
     restoreMocks: true,
     unstubEnvs: true,
+    coverage: {
+      include: ["src/**/*.{ts,tsx}"],
+      exclude: ["src/**/*.test.{ts,tsx}", "src/test/**"],
+      reporter: ["text", "html"],
+      // A floor, not a target. The browser tests cover the wiring between
+      // components, which doesn't show up in these numbers.
+      thresholds: { lines: 80, statements: 80, branches: 80, functions: 70 },
+    },
   },
 });

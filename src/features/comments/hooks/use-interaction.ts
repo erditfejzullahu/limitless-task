@@ -11,16 +11,20 @@ export type Interaction =
 
 const IDLE: Interaction = { type: "idle" };
 
-/** What the user last touched: the canvas, the Escape key or anything else. */
+/**
+ * What the user last touched. `keepOpen` is anything that must not close a
+ * popover by itself: the canvas, and messages such as a failed save.
+ */
 function useLastInput() {
-  const lastInput = useRef<"canvas" | "escape" | "other">("other");
+  const lastInput = useRef<"keepOpen" | "escape" | "other">("other");
 
   useEffect(() => {
     const onPointerDown = ({ target }: PointerEvent) => {
       const element = target instanceof Element ? target : null;
       const isOnCanvas =
         element?.closest("[data-canvas]") && !element.closest("[data-pin]");
-      lastInput.current = isOnCanvas ? "canvas" : "other";
+      const isOnMessage = element?.closest("[data-messages]");
+      lastInput.current = isOnCanvas || isOnMessage ? "keepOpen" : "other";
     };
     const onKeyDown = ({ key }: KeyboardEvent) => {
       lastInput.current = key === "Escape" ? "escape" : "other";
@@ -46,7 +50,8 @@ function useLastInput() {
  * Liveblocks' popovers ask to close on every press outside them, including the
  * press that starts a pan or hits a zoom button. Those requests are ignored
  * here. A real click on the canvas closes things instead, which arrives
- * through `clickCanvas` and never fires after a drag.
+ * through `clickCanvas` and never fires after a drag. Presses on messages are
+ * ignored too, so dismissing an error doesn't close the thread it is about.
  */
 export function useInteraction(threads: ThreadData[] | undefined) {
   const [interaction, setInteraction] = useState<Interaction>(IDLE);
@@ -98,7 +103,7 @@ export function useInteraction(threads: ThreadData[] | undefined) {
     (threadId: string, isOpen: boolean) => {
       if (isOpen) {
         if (!hasUnsentText()) setInteraction({ type: "viewing", threadId });
-      } else if (lastInput.current !== "canvas") {
+      } else if (lastInput.current !== "keepOpen") {
         setInteraction((current) =>
           current.type === "viewing" && current.threadId === threadId
             ? IDLE
@@ -111,7 +116,7 @@ export function useInteraction(threads: ThreadData[] | undefined) {
 
   const setComposerOpen = useCallback(
     (isOpen: boolean) => {
-      if (isOpen || lastInput.current === "canvas") return;
+      if (isOpen || lastInput.current === "keepOpen") return;
       // Escape is a clear "discard this"; losing focus is not.
       if (lastInput.current === "escape" || !hasUnsentText()) close();
     },
