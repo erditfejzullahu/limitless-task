@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">
+  <title>Sample fund portfolio by sector</title>
+  <defs>
+    <linearGradient id="bg" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#050b14"/>
+      <stop offset=".6" stop-color="#081320"/>
+      <stop offset="1" stop-color="#15456b"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="1000" fill="url(#bg)"/>
+  <g text-anchor="middle" font-weight="800" letter-spacing="-1.5">
+    <text x="400" y="120" fill="#ff5a0a" font-size="66">SAMPLE FUND</text>
+    <text x="400" y="190" fill="#fff" font-size="66">PORTFOLIO</text>
+  </g>
+  <g fill="#fff" font-size="20" font-weight="700" stroke="none">
+    <path fill="#ff5a0a" d="M400.0 298.0A262 262 0 0 1 657.4 510.9L525.7 536.0A128 128 0 0 0 400.0 432.0Z"/>
+    <text x="581" y="337" text-anchor="start">Energy<tspan x="581" dy="24" fill="#c9d3e0" font-weight="500">22%</tspan></text>
+    <path fill="#e04d08" d="M657.4 510.9A262 262 0 0 1 554.0 772.0L475.2 663.6A128 128 0 0 0 525.7 536.0Z"/>
+    <text x="664" y="661" text-anchor="start">Health<tspan x="664" dy="24" fill="#c9d3e0" font-weight="500">18%</tspan></text>
+    <path fill="#bf4209" d="M554.0 772.0A262 262 0 0 1 303.6 803.6L352.9 679.0A128 128 0 0 0 475.2 663.6Z"/>
+    <text x="436" y="852" text-anchor="middle">Cloud<tspan x="436" dy="24" fill="#c9d3e0" font-weight="500">16%</tspan></text>
+    <path fill="#9e380b" d="M303.6 803.6A262 262 0 0 1 156.4 656.4L281.0 607.1A128 128 0 0 0 352.9 679.0Z"/>
+    <text x="199" y="757" text-anchor="end">Retail<tspan x="199" dy="24" fill="#c9d3e0" font-weight="500">13%</tspan></text>
+    <path fill="#7f2f0c" d="M156.4 656.4A262 262 0 0 1 150.8 479.0L278.3 520.4A128 128 0 0 0 281.0 607.1Z"/>
+    <text x="116" y="565" text-anchor="end">Housing<tspan x="116" dy="24" fill="#c9d3e0" font-weight="500">11%</tspan></text>
+    <path fill="#64270d" d="M150.8 479.0A262 262 0 0 1 233.0 358.1L318.4 461.4A128 128 0 0 0 278.3 520.4Z"/>
+    <text x="165" y="396" text-anchor="end">Robotics<tspan x="165" dy="24" fill="#c9d3e0" font-weight="500">9%</tspan></text>
+    <path fill="#4b200e" d="M233.0 358.1A262 262 0 0 1 334.8 306.2L368.2 436.0A128 128 0 0 0 318.4 461.4Z"/>
+    <text x="271" y="289" text-anchor="end">Water<tspan x="271" dy="24" fill="#c9d3e0" font-weight="500">7%</tspan></text>
+    <path fill="#36190e" d="M334.8 306.2A262 262 0 0 1 400.0 298.0L400.0 432.0A128 128 0 0 0 368.2 436.0Z"/>
+    <text x="364" y="260" text-anchor="middle">Cash<tspan x="364" dy="24" fill="#c9d3e0" font-weight="500">4%</tspan></text>
+  </g>
+  <g text-anchor="middle" fill="#fff">
+    <text x="400" y="564" font-size="54" font-weight="800">8</text>
+    <text x="400" y="596" font-size="20" fill="#c9d3e0">sectors</text>
+  </g>
+  <text x="400" y="960" text-anchor="middle" font-size="16" fill="#8fa3b8">Illustrative data only</text>
+</svg>
