@@ -93,7 +93,41 @@ test("a refused sign-in is explained", async ({ board, page }) => {
   await expect(page.getByRole("button", { name: "Reload" })).toBeVisible();
 });
 
+test("the image still works when the comments can't be loaded", async ({
+  board,
+  page,
+}) => {
+  await page.route(/\/v2\/c\/rooms\/[^/]+\/threads\?/, (route) =>
+    route.fulfill({ status: 403, json: { message: "No" } }),
+  );
+  await page.goto(`/?room=${board.room}`);
+  await expect(board.alert("The comments couldn't be loaded")).toBeVisible();
+  const before = await board.box(board.image);
+  await board.zoom("in", 1);
+  expect((await board.box(board.image)).width).toBeGreaterThan(before.width);
+});
+
+test("a reload recovers when the app's code didn't download", async ({
+  board,
+  page,
+}) => {
+  const url = `/?room=${board.room}`;
+  const html = await (await page.request.get(url)).text();
+  // Files the page doesn't mention are the ones loaded later, on demand.
+  await page.route("**/_next/static/chunks/*.js", (route) => {
+    const file = route.request().url().split("/").at(-1) as string;
+    return html.includes(file) ? route.continue() : route.abort();
+  });
+  await page.goto(url);
+  await expect(page.getByText("Something went wrong")).toBeVisible();
+
+  await page.unroute("**/_next/static/chunks/*.js");
+  await page.getByRole("button", { name: "Reload" }).click();
+  await expect(board.addButton).toBeEnabled();
+  await board.addComment({ x: 0.3, y: 0.3 }, "Back again");
+});
+
 test("an invalid board name shows a helpful page", async ({ page }) => {
   await page.goto("/?room=Not%20Valid");
-  await expect(page.getByText("This board doesn't exist")).toBeVisible();
+  await expect(page.getByText("This page doesn't exist")).toBeVisible();
 });
