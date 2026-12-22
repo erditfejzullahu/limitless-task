@@ -6,6 +6,7 @@ import { useInteraction } from "./use-interaction";
 const anchor = { x: 0.5, y: 0.5 };
 const pressCanvas = () => fireEvent.pointerDown(screen.getByTestId("canvas"));
 const pressPin = () => fireEvent.pointerDown(screen.getByText("pin"));
+const pressDismiss = () => fireEvent.pointerDown(screen.getByText("Dismiss"));
 const pressKey = (key: string) => fireEvent.keyDown(window, { key });
 
 const threads = (...ids: string[]) => ids.map((id) => ({ id }) as ThreadData);
@@ -14,6 +15,7 @@ const threads = (...ids: string[]) => ids.map((id) => ({ id }) as ThreadData);
 function setup() {
   document.body.innerHTML = `
     <div data-canvas data-testid="canvas"><button data-pin>pin</button></div>
+    <div data-messages><button>Dismiss</button></div>
     <form data-testid="composer"><span data-placeholder></span></form>`;
   const { result, rerender: showThreads } = renderHook(
     (shown: ThreadData[]) => useInteraction(shown),
@@ -64,6 +66,16 @@ describe("useInteraction", () => {
       expect(page.api.interaction).toEqual({ type: "viewing", threadId: "a" });
     });
 
+    it("stays open when an error message is dismissed", () => {
+      pressDismiss();
+      act(() => page.api.setThreadOpen("a", false));
+      expect(page.api.interaction).toEqual({ type: "viewing", threadId: "a" });
+
+      pressKey("Escape");
+      act(() => page.api.setThreadOpen("a", false));
+      expect(page.api.interaction.type).toBe("idle");
+    });
+
     it("closes on a canvas click without starting a comment", () => {
       pressCanvas();
       act(() => page.api.clickCanvas(anchor));
@@ -102,6 +114,13 @@ describe("useInteraction", () => {
     page.openComposer();
     act(() => page.api.clickCanvas(anchor));
     expect(page.api.interaction.type).toBe("idle");
+  });
+
+  it("keeps an empty composer when an error message is dismissed", () => {
+    page.openComposer();
+    pressDismiss();
+    act(() => page.api.setComposerOpen(false));
+    expect(page.api.interaction.type).toBe("composing");
   });
 
   it("only discards unsent text on Escape", () => {

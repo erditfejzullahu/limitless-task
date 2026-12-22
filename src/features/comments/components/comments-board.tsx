@@ -96,7 +96,10 @@ function Board({ image }: { image: CanvasImage }) {
         <UserSwitcher />
       </div>
 
-      <div className="pointer-events-none absolute inset-x-4 top-16 z-20 flex flex-col items-center gap-2 *:pointer-events-auto lg:top-4">
+      <div
+        data-messages
+        className="pointer-events-none absolute inset-x-4 top-16 z-20 flex flex-col items-center gap-2 *:pointer-events-auto lg:top-4"
+      >
         <StatusBanner
           connection={connection}
           isLoading={isLoading}
