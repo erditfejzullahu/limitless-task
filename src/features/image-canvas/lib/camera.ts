@@ -36,6 +36,25 @@ export function fitCamera(image: Size, viewport: Size): Camera {
   };
 }
 
+/**
+ * The result of `fitCamera`, written as CSS. It puts the image in the right
+ * place straight away, before JavaScript has loaded and measured the viewport.
+ * `cqw` and `cqh` are 1% of the viewport's width and height.
+ */
+export function fitStyle({ width, height }: Size) {
+  const padding = `${FIT_PADDING * 2}px`;
+  const fitWidth = `100cqw - ${padding}`;
+  const fitHeight = `(100cqh - ${padding}) * ${width / height}`;
+
+  return {
+    width: `max(${width * MIN_SCALE}px, min(${fitWidth}, ${fitHeight}, ${width}px))`,
+    aspectRatio: `${width} / ${height}`,
+    top: "50%",
+    left: "50%",
+    transform: "translate(-50%, -50%)",
+  };
+}
+
 /** Zooms while keeping whatever is under `focus` in the same place. */
 export function zoomAt(camera: Camera, factor: number, focus: Point): Camera {
   const scale = clamp(camera.scale * factor, MIN_SCALE, MAX_SCALE);

@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useState } from "react";
 import { Toast } from "@/components/ui/toast";
 import { type CanvasImage, ImageCanvas } from "@/features/image-canvas";
@@ -10,9 +11,20 @@ import { useInteraction } from "../hooks/use-interaction";
 import { useSaveErrors } from "../hooks/use-save-errors";
 import { AddCommentButton } from "./add-comment-button";
 import { CommentsProvider } from "./comments-provider";
-import { NewComment } from "./new-comment";
-import { PinsLayer } from "./pins-layer";
 import { StatusBanner } from "./status-banner";
+
+// Liveblocks' comment UI, with its rich text editor, is the largest part of the
+// app's code. Loading it separately lets the image show and pan without it.
+// `ssr: false` also keeps the wait local: without it, the whole page would fall
+// back to `loading.tsx`.
+const PinsLayer = dynamic(
+  () => import("./pins-layer").then((module) => module.PinsLayer),
+  { ssr: false },
+);
+const NewComment = dynamic(
+  () => import("./new-comment").then((module) => module.NewComment),
+  { ssr: false },
+);
 
 type CommentsBoardProps = { roomId: string; image: CanvasImage };
 

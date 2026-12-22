@@ -24,6 +24,7 @@ import { useCamera } from "../hooks/use-camera";
 import { ImageFrameContext } from "../hooks/use-image-frame";
 import {
   type Camera,
+  fitStyle,
   keepInView,
   panBy,
   type Point,
@@ -87,7 +88,7 @@ export function ImageCanvas({
       <div
         ref={viewportRef}
         data-canvas
-        className="relative size-full overflow-hidden"
+        className="[container-type:size] relative size-full overflow-hidden"
       >
         <DndContext
           id="canvas-pan"
@@ -111,6 +112,7 @@ export function ImageCanvas({
                   width={image.width}
                   height={image.height}
                   preload
+                  fetchPriority="high"
                   draggable={false}
                   onLoad={() => setStatus("ready")}
                   onError={() => setStatus("error")}
@@ -188,17 +190,17 @@ function Stage({
     id: "canvas",
   });
 
-  const shown =
-    transform && viewport
+  let box: CSSProperties = fitStyle(image);
+  if (viewport) {
+    const shown = transform
       ? keepInView(panBy(camera, transform), image, viewport)
       : camera;
-  const box: CSSProperties = {
-    width: image.width * shown.scale,
-    height: image.height * shown.scale,
-    transform: `translate(${shown.x}px, ${shown.y}px)`,
-    // Avoids a jump from the top-left corner before the first measurement.
-    visibility: viewport ? undefined : "hidden",
-  };
+    box = {
+      width: image.width * shown.scale,
+      height: image.height * shown.scale,
+      transform: `translate(${shown.x}px, ${shown.y}px)`,
+    };
+  }
 
   const handleClick = (event: MouseEvent) => {
     const element = imageRef.current;
