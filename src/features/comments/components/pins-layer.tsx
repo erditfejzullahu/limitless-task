@@ -10,7 +10,7 @@ import {
 import type { ThreadData } from "@liveblocks/client";
 import { useEditThreadMetadata } from "@liveblocks/react";
 import { DRAG_THRESHOLD, useImageFrame } from "@/features/image-canvas";
-import { type Anchor, moveAnchor, parseAnchor } from "../lib/anchor";
+import { type Anchor, moveAnchor } from "../lib/anchor";
 import { ThreadPin } from "./thread-pin";
 
 type PinsLayerProps = {
@@ -31,7 +31,7 @@ export function PinsLayer({
   );
 
   const handleDragEnd = ({ active, delta }: DragEndEvent) => {
-    const anchor = active.data.current?.anchor as Anchor | undefined;
+    const anchor = active.data.current?.anchor as Anchor | null | undefined;
     if (!anchor) return;
     editThreadMetadata({
       threadId: String(active.id),
@@ -46,20 +46,14 @@ export function PinsLayer({
       autoScroll={false}
       onDragEnd={handleDragEnd}
     >
-      {threads.map((thread) => {
-        const anchor = parseAnchor(thread.metadata);
-        // Without a usable position there is no sensible place to draw it.
-        if (!anchor) return null;
-        return (
-          <ThreadPin
-            key={thread.id}
-            thread={thread}
-            anchor={anchor}
-            isOpen={thread.id === openThreadId}
-            onOpenChange={onOpenChange}
-          />
-        );
-      })}
+      {threads.map((thread) => (
+        <ThreadPin
+          key={thread.id}
+          thread={thread}
+          isOpen={thread.id === openThreadId}
+          onOpenChange={onOpenChange}
+        />
+      ))}
     </DndContext>
   );
 }

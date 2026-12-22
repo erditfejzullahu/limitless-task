@@ -6,28 +6,31 @@ import { CommentPin, FloatingThread } from "@liveblocks/react-ui";
 import { memo } from "react";
 import { useImageFrame } from "@/features/image-canvas";
 import { findUser } from "@/lib/users";
-import { type Anchor, moveAnchor } from "../lib/anchor";
+import { moveAnchor, parseAnchor } from "../lib/anchor";
 import { getThreadSide, PIN_SIZE } from "../lib/thread-side";
 import { Anchored } from "./anchored";
 
 type ThreadPinProps = {
   thread: ThreadData;
-  anchor: Anchor;
   isOpen: boolean;
   onOpenChange: (threadId: string, isOpen: boolean) => void;
 };
 
+/** Memoized: opening one thread must not re-render every other pin. */
 export const ThreadPin = memo(function ThreadPin({
   thread,
-  anchor,
   isOpen,
   onOpenChange,
 }: ThreadPinProps) {
   const frame = useImageFrame();
+  const anchor = parseAnchor(thread.metadata);
   const { listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: thread.id,
     data: { anchor },
   });
+
+  // Without a usable position there is no sensible place to draw it.
+  if (!anchor) return null;
 
   const shown = transform ? moveAnchor(anchor, transform, frame) : anchor;
   const authorId = thread.comments[0]?.userId;
