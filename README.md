@@ -4,6 +4,8 @@ Leave comments on an image, like in a design tool. Click anywhere to pin a threa
 
 Built with Next.js, TypeScript, [Liveblocks](https://liveblocks.io), dnd-kit and Tailwind CSS.
 
+**About the starter code.** This is based on Liveblocks' [canvas comments example](https://github.com/liveblocks/liveblocks/tree/main/examples/nextjs-comments-canvas), but set up as a new project instead of a clone. It keeps the example's approach: a sign-in endpoint, Liveblocks' own pins and threads, dnd-kit for dragging, and positions stored with each thread. The rest had to change. The example has no image, pan or zoom, stores positions in window pixels, always opens threads to the right, and picks a new random user at every sign-in, so people couldn't edit their own comments after a reload.
+
 ## Getting started
 
 You need Node.js 24.15+ (or 26) and a free [Liveblocks](https://liveblocks.io) account.
@@ -97,7 +99,7 @@ npm run test:e2e         # browser tests, against a production build
 
 The browser tests use the Liveblocks project from `.env.local`. Each test creates its own board and deletes it afterwards. They also hold a loading budget, measured on a slowed-down phone profile: largest paint under 2.5 s, layout shift under 0.1, and at most 260 KB of compressed JavaScript before the image can be used.
 
-On GitHub, every pull request gets the quick checks. The browser tests run on `main` only, with `LIVEBLOCKS_SECRET_KEY` from the `Development` environment.
+On GitHub, every pull request gets the quick checks and a build. A push to `main` runs those and the browser tests, but only if its latest commit message contains `[build]`. The browser tests get `LIVEBLOCKS_SECRET_KEY` from the `Development` environment.
 
 ## Known limits
 
