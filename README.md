@@ -21,6 +21,8 @@ npm run dev
 
 Open <http://localhost:3000>. To try it as two people, open the same address in a private window; each browser gets its own demo user. `/?room=any-name` opens a separate board.
 
+The secret key is the only setting. Liveblocks also has a public key (`pk_…`), but it can't be combined with a sign-in endpoint, which this app uses because it can limit each visitor to one board.
+
 ## Using it
 
 | To do this               | Do this                                                     |
@@ -54,7 +56,16 @@ Rules that need no React, such as camera maths, anchors and the flip, are plain 
 
 **Pins are not inside the pan area.** React events travel from a popover to its React parents. If pins were nested in the pan area, clicking inside a thread would also pan the image, so the two are siblings.
 
+**The image comes first.** The server sends the image already sized and centred with CSS, so it shows before any app code has loaded. The comment UI, with its rich text editor, is the largest part of the code and loads right after.
+
 **No database.** Liveblocks stores the threads. The only server code is the [sign-in endpoint](src/app/api/liveblocks-auth/route.ts), which keeps the secret key off the client, creates a board on first use and gives access to that one board. The page itself is a prerendered shell. Comments aren't cached, because they are live data.
+
+## Security
+
+- The secret key is only read on the server. The browser gets a short-lived token for one user and one board.
+- Boards are private in Liveblocks, so the project's public key can't open them.
+- Board names from the URL and the sign-in request are checked against one strict pattern.
+- A [content security policy](next.config.ts) limits which servers the page can talk to and stops other sites from embedding it.
 
 ## When things go wrong
 
@@ -65,8 +76,10 @@ Rules that need no React, such as camera maths, anchors and the flip, are plain 
 | Connection lost             | A banner; sending is paused and your text stays            |
 | New comment can't be saved  | It reopens in the same spot with your text                 |
 | Other change can't be saved | It is undone, with a message                               |
+| Comments can't be loaded    | A message with a reload button; the image still works      |
 | Image doesn't load          | A retry button; commenting is off until it works           |
 | Empty comment               | Can't be sent                                              |
+| Anything unexpected         | An error page with a reload button                         |
 | Comment without a position  | Skipped; a position outside the image is moved to its edge |
 
 Liveblocks doesn't report a failed save when the network drops; the new comment just disappears. [`use-create-comment.ts`](src/features/comments/hooks/use-create-comment.ts) watches for that and restores the text.
@@ -81,15 +94,19 @@ npx playwright install --only-shell chromium   # once
 npm run test:e2e         # browser tests, against a production build
 ```
 
-The browser tests use the Liveblocks project from `.env.local`. Each test creates its own board and deletes it afterwards.
+The browser tests use the Liveblocks project from `.env.local`. Each test creates its own board and deletes it afterwards. They also hold a loading budget, measured on a slowed-down phone profile: largest paint under 2.5 s, layout shift under 0.1, and at most 260 KB of compressed JavaScript before the image can be used.
+
+On GitHub, every pull request gets the quick checks. The browser tests run on `main` only, with `LIVEBLOCKS_SECRET_KEY` from the `Development` environment.
 
 ## Known limits
 
-- There are demo users instead of accounts. Anyone with the link can comment and move pins, and could pose as another demo user. Real use needs a proper login in the sign-in endpoint.
+- There are demo users instead of accounts. Anyone with the link can comment and move pins, and could pose as another demo user. Anyone can also create boards, without a rate limit. Real use needs a proper login in the sign-in endpoint.
 - Liveblocks can serve a list of threads that is about ten seconds old. If you open a board, comment and reload within that time, the comment is saved but may take another reload to show.
 - If the network drops while you send a _reply_, you get a message but have to type it again. Only new comments restore their text.
+- A pin can't be moved in the moment before its new comment is saved. The move is undone, with a message.
 - Touch screens zoom with the buttons, not by pinching.
 - Each board shows the same sample image.
+- Tested in Chromium and Firefox, not in Safari.
 
 ## AI usage
 
@@ -102,7 +119,10 @@ What it got wrong, and what changed:
 - **Typing too early lost text.** Clicking the image before sign-in finished opened a read-only editor. The editor now opens once you are signed in.
 - **ESLint 10 was the wrong choice.** Next.js' lint plugins only support version 9, so the project uses that.
 
-Unit tests passed in the first three cases. Running the app in a real browser is what exposed them, which is why the browser tests cover these flows.
+- **Busy boards missed comments.** It used Liveblocks' thread list without noticing that it stops at 50. A board with 60 comments showed 52 pins. All pages are loaded now.
+- **Some styles did nothing.** Liveblocks' stylesheet overrode the Tailwind classes that dim resolved pins and let you drag a pin with a finger. The classes were there, so the code looked right.
+
+Except for the ESLint version, unit tests passed in all of these cases. They only showed up in a real browser, which is why the browser tests cover these flows.
 
 ## Credits
 
