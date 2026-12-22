@@ -1,3 +1,21 @@
+# dependencies
 node_modules/
-.env.local
+
+# next
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# secrets
+.env
+.env.*
+!.env.example
+
+# tests
+coverage/
+playwright-report/
+test-results/
+
+.vercel
 .DS_Store
