@@ -149,3 +149,9 @@ test("the add button works from the keyboard", async ({ board, page }) => {
   await page.keyboard.press("Enter");
   await expect(board.thread).toContainText("No mouse needed");
 });
+
+test("a busy board shows every comment", async ({ board }) => {
+  await board.seed(55); // Liveblocks sends 50 at a time.
+  await board.open();
+  await expect(board.pins).toHaveCount(55);
+});

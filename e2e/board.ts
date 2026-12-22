@@ -32,6 +32,34 @@ export class Board {
     this.send = this.composer.locator("button[type=submit]");
   }
 
+  /** Stores comments directly, spread over the image. */
+  async seed(count: number) {
+    const roomId = `image-comments:${this.room}`;
+    await liveblocks().getOrCreateRoom(roomId, { defaultAccesses: [] });
+    const createThread = (index: number) =>
+      liveblocks().createThread({
+        roomId,
+        data: {
+          metadata: {
+            x: 0.05 + (index % 10) * 0.09,
+            y: 0.05 + Math.floor(index / 10) * 0.12,
+          },
+          comment: {
+            userId: "user-1",
+            body: {
+              version: 1,
+              content: [{ type: "paragraph", children: [{ text: "Seeded" }] }],
+            },
+          },
+        },
+      });
+    // In small groups, to stay within Liveblocks' rate limits.
+    for (let start = 0; start < count; start += 10) {
+      const group = Array.from({ length: Math.min(10, count - start) });
+      await Promise.all(group.map((_, i) => createThread(start + i)));
+    }
+  }
+
   async open() {
     await this.page.goto(`/?room=${this.room}`);
     await expect(this.addButton).toBeEnabled();
@@ -119,6 +147,26 @@ export class Board {
     await mouse.up();
   }
 
+  /** Drags with a finger. Playwright itself can only tap. */
+  async touchDrag(from: Position, by: { x: number; y: number }) {
+    const devtools = await this.page.context().newCDPSession(this.page);
+    const send = (type: "touchStart" | "touchMove" | "touchEnd", step = 0) =>
+      devtools.send("Input.dispatchTouchEvent", {
+        type,
+        touchPoints:
+          type === "touchEnd"
+            ? []
+            : [{ x: from.x + by.x * step, y: from.y + by.y * step }],
+      });
+    await send("touchStart");
+    for (let i = 1; i <= 8; i++) await send("touchMove", i / 8);
+    // A drop lands where the dragged item was last drawn, so let it be drawn.
+    await this.page.evaluate(
+      () => new Promise((resolve) => requestAnimationFrame(resolve)),
+    );
+    await send("touchEnd");
+  }
+
   async zoom(direction: "in" | "out", times: number) {
     const button = this.page.getByRole("button", { name: `Zoom ${direction}` });
     for (let i = 0; i < times; i++) await button.click();
@@ -137,6 +185,14 @@ export class Board {
   }
 }
 
+function liveblocks() {
+  const secret = process.env.LIVEBLOCKS_SECRET_KEY;
+  if (!secret) {
+    throw new Error("Set LIVEBLOCKS_SECRET_KEY in .env.local to run these");
+  }
+  return new Liveblocks({ secret });
+}
+
 async function signInAs(context: BrowserContext, userId: string, url: string) {
   await context.addCookies([
     { name: "image-comments-user", value: userId, url },
@@ -151,19 +207,21 @@ type Fixtures = {
 
 export const test = base.extend<Fixtures>({
   board: async ({ page, context, baseURL }, provide) => {
-    const secret = process.env.LIVEBLOCKS_SECRET_KEY;
-    if (!secret) {
-      throw new Error("Set LIVEBLOCKS_SECRET_KEY in .env.local to run these");
-    }
-
+    const client = liveblocks();
     const room = `e2e-${randomUUID()}`;
+    // Anything the security policy blocks is a feature that silently broke.
+    const blocked: string[] = [];
+    page.on("console", (message) => {
+      const text = message.text();
+      if (text.includes("Content Security Policy")) blocked.push(text);
+    });
+
     await signInAs(context, "user-0", baseURL as string);
     await provide(new Board(page, room));
 
     await page.close();
-    await new Liveblocks({ secret })
-      .deleteRoom(`image-comments:${room}`)
-      .catch(() => {}); // Some tests never get as far as creating it.
+    await client.deleteRoom(`image-comments:${room}`).catch(() => {}); // Some tests never get as far as creating it.
+    expect(blocked).toEqual([]);
   },
 
   colleague: async ({ board, browser, baseURL }, provide) => {

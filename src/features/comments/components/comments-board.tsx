@@ -1,9 +1,9 @@
 "use client";
 
-import { useThreads } from "@liveblocks/react";
 import { useState } from "react";
 import { Toast } from "@/components/ui/toast";
 import { type CanvasImage, ImageCanvas } from "@/features/image-canvas";
+import { useAllThreads } from "../hooks/use-all-threads";
 import { useConnection } from "../hooks/use-connection";
 import { useCreateComment } from "../hooks/use-create-comment";
 import { useInteraction } from "../hooks/use-interaction";
@@ -25,7 +25,7 @@ export function CommentsBoard({ roomId, image }: CommentsBoardProps) {
 }
 
 function Board({ image }: { image: CanvasImage }) {
-  const { threads, isLoading, error } = useThreads({ scrollOnLoad: false });
+  const { threads, isLoading, error } = useAllThreads();
   const { connection, isOffline } = useConnection();
   const {
     interaction,
