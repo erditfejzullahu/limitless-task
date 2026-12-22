@@ -40,7 +40,7 @@ npx playwright test e2e/threads.spec.ts -g "<name>"                   # one brow
 - **Liveblocks' popovers ask to close on any press outside them.** `use-interaction.ts` decides which requests count. Don't let a popover control its own open state.
 - **Create threads through `use-create-comment.ts`.** On a network failure Liveblocks removes the new thread without an error event; this hook notices and restores the text.
 - **Read threads through `use-all-threads.ts`.** `useThreads` alone stops at 50.
-- **`ThreadPin` is memoized.** Pass it the `thread` and a stable callback, not objects made during render.
+- **`ThreadPin` is memoized.** Pass it the `thread` and a stable callback, not objects made during render. The same goes for the sensor options in `PinsLayer`.
 - **The composer opens only when `useSelf` returns a user.** Before that its editor is read-only and typed text is lost.
 - **`PinsLayer` and `NewComment` are loaded with `dynamic`,** which keeps Liveblocks' large UI package out of the first load. Don't import `@liveblocks/react-ui` from code that loads right away.
 - **`fitStyle` (CSS) must match `fitCamera` (JavaScript),** or the image jumps when the app loads.
