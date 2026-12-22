@@ -18,3 +18,9 @@ body {
 .lb-root {
   --lb-accent: var(--color-accent);
 }
+
+/* Liveblocks panels have a fixed width that can be wider than a small phone. */
+.lb-floating-thread,
+.lb-floating-composer {
+  max-inline-size: calc(100vw - 20px);
+}

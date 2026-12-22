@@ -79,7 +79,7 @@ function Board({ image }: { image: CanvasImage }) {
         )}
       </ImageCanvas>
 
-      <div className="pointer-events-none absolute inset-x-4 top-4 z-20 flex flex-col items-center gap-2 *:pointer-events-auto">
+      <div className="pointer-events-none absolute inset-x-4 top-16 z-20 flex flex-col items-center gap-2 *:pointer-events-auto sm:top-4">
         <StatusBanner
           connection={connection}
           isLoading={isLoading}
