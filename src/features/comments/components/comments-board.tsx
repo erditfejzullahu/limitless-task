@@ -35,7 +35,7 @@ function Board({ image }: { image: CanvasImage }) {
     close,
     setThreadOpen,
     setComposerOpen,
-  } = useInteraction();
+  } = useInteraction(threads);
 
   const [toast, setToast] = useState<{ id: number; message: string }>();
   const showToast = (message: string) =>

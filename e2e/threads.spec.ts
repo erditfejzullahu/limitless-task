@@ -155,3 +155,36 @@ test("a busy board shows every comment", async ({ board }) => {
   await board.open();
   await expect(board.pins).toHaveCount(55);
 });
+
+test("emoji can be picked and used as a reaction", async ({ board, page }) => {
+  await board.open();
+  await board.addComment({ x: 0.2, y: 0.3 }, "React to me");
+  await board.pins.first().click();
+  await board.thread.getByText("React to me").hover();
+  await board.thread
+    .getByRole("button", { name: "Add reaction" })
+    .first()
+    .click();
+  await page.getByRole("gridcell").first().click();
+  await expect(
+    board.thread.getByRole("button", { name: /^1 reaction/ }),
+  ).toBeVisible();
+});
+
+test("threads can be resolved and deleted", async ({ board, page }) => {
+  await board.open();
+  await board.addComment({ x: 0.2, y: 0.3 }, "All done");
+  const pin = board.pins.first();
+  await pin.click();
+
+  await board.thread.getByRole("button", { name: "Resolve thread" }).click();
+  await expect(pin).toHaveCSS("opacity", "0.5");
+
+  await board.thread.getByText("All done").hover();
+  await board.thread.getByRole("button", { name: "More" }).click();
+  await page.getByRole("menuitem", { name: "Delete comment" }).click();
+  await expect(board.pins).toHaveCount(0);
+
+  await board.clickImage({ x: 0.4, y: 0.7 });
+  await expect(board.editor).toBeFocused();
+});

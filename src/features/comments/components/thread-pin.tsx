@@ -56,7 +56,8 @@ export const ThreadPin = memo(function ThreadPin({
           size={PIN_SIZE}
           userId={authorId}
           aria-label={`Comment by ${author}`}
-          className={`touch-none ${thread.resolved ? "opacity-50" : ""}`}
+          // Important, because Liveblocks' own styles win over Tailwind's.
+          className={`touch-none! ${thread.resolved ? "opacity-50!" : ""}`}
         />
       </FloatingThread>
     </Anchored>

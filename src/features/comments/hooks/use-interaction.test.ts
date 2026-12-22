@@ -1,3 +1,4 @@
+import type { ThreadData } from "@liveblocks/client";
 import { act, fireEvent, renderHook, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { useInteraction } from "./use-interaction";
@@ -7,13 +8,19 @@ const pressCanvas = () => fireEvent.pointerDown(screen.getByTestId("canvas"));
 const pressPin = () => fireEvent.pointerDown(screen.getByText("pin"));
 const pressKey = (key: string) => fireEvent.keyDown(window, { key });
 
+const threads = (...ids: string[]) => ids.map((id) => ({ id }) as ThreadData);
+
 /** Renders the hook next to the page structure it looks at. */
 function setup() {
   document.body.innerHTML = `
     <div data-canvas data-testid="canvas"><button data-pin>pin</button></div>
     <form data-testid="composer"><span data-placeholder></span></form>`;
-  const { result } = renderHook(() => useInteraction());
+  const { result, rerender: showThreads } = renderHook(
+    (shown: ThreadData[]) => useInteraction(shown),
+    { initialProps: threads("a", "b") },
+  );
   return {
+    showThreads,
     get api() {
       return result.current;
     },
@@ -80,6 +87,15 @@ describe("useInteraction", () => {
       act(() => page.api.setThreadOpen("a", false));
       expect(page.api.interaction).toEqual({ type: "viewing", threadId: "b" });
     });
+  });
+
+  it("starts a comment on the first click after the open thread was deleted", () => {
+    act(() => page.api.setThreadOpen("a", true));
+    page.showThreads(threads("b"));
+    expect(page.api.interaction.type).toBe("idle");
+
+    act(() => page.api.clickCanvas(anchor));
+    expect(page.api.interaction).toEqual({ type: "composing", anchor });
   });
 
   it("closes an empty composer on a canvas click", () => {

@@ -1,6 +1,6 @@
 "use client";
 
-import type { CommentBody } from "@liveblocks/client";
+import type { CommentBody, ThreadData } from "@liveblocks/client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Anchor } from "../lib/anchor";
 
@@ -48,8 +48,18 @@ function useLastInput() {
  * here. A real click on the canvas closes things instead, which arrives
  * through `clickCanvas` and never fires after a drag.
  */
-export function useInteraction() {
+export function useInteraction(threads: ThreadData[] | undefined) {
   const [interaction, setInteraction] = useState<Interaction>(IDLE);
+
+  // The open thread can disappear, deleted here or by someone else. Without
+  // this, the next click would "close" it instead of starting a comment.
+  if (
+    interaction.type === "viewing" &&
+    threads?.every((thread) => thread.id !== interaction.threadId)
+  ) {
+    setInteraction(IDLE);
+  }
+
   const composerRef = useRef<HTMLFormElement>(null);
   const lastInput = useLastInput();
 
