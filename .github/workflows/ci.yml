@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  e2e:
+    runs-on: ubuntu-latest
+    env:
+      LIVEBLOCKS_SECRET_KEY: ${{ secrets.LIVEBLOCKS_SECRET_KEY }}
+    steps:
+      # These tests use a real Liveblocks project. Without a key (for example in
+      # a fork) there is nothing to test against, so the steps are skipped.
+      - uses: actions/checkout@v4
+        if: env.LIVEBLOCKS_SECRET_KEY != ''
+      - uses: actions/setup-node@v4
+        if: env.LIVEBLOCKS_SECRET_KEY != ''
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Run browser tests
+        if: env.LIVEBLOCKS_SECRET_KEY != ''
+        run: |
+          npm ci
+          npx playwright install --with-deps --only-shell chromium
+          npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report
