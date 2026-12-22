@@ -30,6 +30,22 @@ for (const [name, fail] of [
   });
 }
 
+test("a move that can't be saved is undone with a message", async ({
+  board,
+  page,
+}) => {
+  await board.open();
+  await board.addComment({ x: 0.3, y: 0.3 }, "Stay put");
+  const pin = board.pins.first();
+  const anchor = await board.anchorOf(pin);
+  await page.route(/\/metadata$/, (route) => route.abort("connectionfailed"));
+
+  const { x, y } = await board.box(pin);
+  await board.drag({ x: x + 20, y: y + 20 }, { x: 150, y: 100 });
+  await expect(board.alert("couldn't be saved")).toBeVisible();
+  await board.expectPinAt(pin, anchor);
+});
+
 test("going offline pauses sending and keeps the text", async ({
   board,
   page,
